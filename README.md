@@ -63,13 +63,14 @@ SkillSphere is a full-stack freelance marketplace platform that connects clients
 - Admin dashboard.
 - User and platform management.
 - Platform activity monitoring.
+- Administrative analytics and management tools.
 
 ### Additional Features
 - Payment workflow and payment status management.
 - AI-assisted functionality.
 - Project progress tracking.
 
-**Note:** Payment processing and payout functionality depend on the configured payment gateway and should not be considered production-verified.
+**Payment limitation:** Payment processing, refunds, and payouts are not fully verified as real gateway transactions. Do not treat payment records as proof that money has been transferred.
 
 ## Project Structure
 
@@ -81,6 +82,7 @@ skillsphere/
 │   │   ├── context/
 │   │   ├── pages/
 │   │   └── services/
+│   ├── .env.example
 │   └── package.json
 │
 ├── server/
@@ -91,12 +93,21 @@ skillsphere/
 │   │   ├── models/
 │   │   ├── routes/
 │   │   └── server.ts
+│   ├── .env.example
 │   └── package.json
 │
+├── .env.example
+├── package.json
 └── README.md
 ```
 
 ## Installation and Setup
+
+### Prerequisites
+- Node.js (LTS version)
+- npm
+- MongoDB Atlas account
+- Git
 
 ### 1. Clone the repository
 
@@ -105,14 +116,39 @@ git clone https://github.com/ChaviMaheshwari/skillsphere.git
 cd skillsphere
 ```
 
-### 2. Set up the backend
+### 2. Install dependencies
+
+Install root dependencies:
 
 ```bash
-cd server
 npm install
 ```
 
-Create a `.env` file in the server directory and configure the required environment variables:
+Install frontend dependencies:
+
+```bash
+npm --prefix client install
+```
+
+Install backend dependencies:
+
+```bash
+npm --prefix server install
+```
+
+### 3. Configure environment variables
+
+Create local environment files using the provided templates.
+
+For the backend, copy:
+
+`server/.env.example` to `server/.env`
+
+For the frontend, copy:
+
+`client/.env.example` to `client/.env`
+
+Configure the backend environment variables:
 
 ```env
 PORT=5000
@@ -123,18 +159,7 @@ GOOGLE_CLIENT_ID=your_google_client_id
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Add other provider credentials only if you use those integrations.
-
-### 3. Set up the frontend
-
-Open another terminal:
-
-```bash
-cd client
-npm install
-```
-
-Create a `.env` file inside the client directory:
+Configure the frontend environment variables:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -142,23 +167,63 @@ VITE_SOCKET_URL=http://localhost:5000
 VITE_GOOGLE_CLIENT_ID=your_google_client_id
 ```
 
+Add optional provider credentials only when using the corresponding integrations.
+
+Never commit actual `.env` files or expose backend secrets in frontend variables.
+
 ### 4. Run the application
 
-Start the backend using its development script:
+Open two separate terminals from the project root.
+
+**Terminal 1 – Start the backend:**
 
 ```bash
-cd server
+npm run dev:server
+```
+
+The backend runs on:
+
+`http://localhost:5000`
+
+**Terminal 2 – Start the frontend:**
+
+```bash
 npm run dev
 ```
 
-Start the frontend in another terminal:
+Open the local URL displayed by Vite in your browser (typically `http://localhost:3000`).
+
+### 5. Build and check the application
+
+Build both frontend and backend:
 
 ```bash
-cd client
-npm run dev
+npm run build
 ```
 
-Open the local URL displayed by Vite in your browser.
+Build only the frontend:
+
+```bash
+npm run build:client
+```
+
+Build only the backend:
+
+```bash
+npm run build:server
+```
+
+Run TypeScript checks:
+
+```bash
+npm run lint
+```
+
+Start the production backend after building:
+
+```bash
+npm start
+```
 
 ## Production Deployment
 
@@ -166,7 +231,19 @@ Open the local URL displayed by Vite in your browser.
 - Backend is deployed on Render.
 - MongoDB Atlas is used for cloud database hosting.
 
-Configure production environment variables in the respective hosting dashboards. Never commit `.env` files, credentials, or private API keys.
+Configure the production environment variables in the respective hosting dashboards.
+
+Frontend production variables:
+- `VITE_API_URL`
+- `VITE_SOCKET_URL`
+- `VITE_GOOGLE_CLIENT_ID`
+
+Backend production variables:
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `GOOGLE_CLIENT_ID`
+- `GEMINI_API_KEY`
+- Other required provider credentials.
 
 ## Security
 
@@ -175,6 +252,7 @@ Configure production environment variables in the respective hosting dashboards.
 - Role-based authorization restricts administrative operations.
 - Google ID tokens are verified on the backend.
 - Sensitive configuration values are stored in environment variables.
+- Public registration does not allow users to register as administrators.
 
 ## Future Improvements
 
