@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env
+.env*.local
+!.env.example
+.git_backup/
+.git_backup_client/
+
+
+# Local database and Code0 workspace
+/server/data/database.json
+/.code0/

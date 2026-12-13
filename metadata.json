@@ -1,0 +1,6 @@
+{
+  "name": "SkillSphere",
+  "description": "Hyperlocal freelance marketplace with AI job matching, real-time chat, escrow payments, and client/freelancer/admin dashboards.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
