@@ -1,209 +1,191 @@
-# SkillSphere
+# SkillSphere – MERN Freelance Marketplace
 
-SkillSphere is a freelance marketplace for clients and freelancers. It provides role-oriented dashboards for posting and finding work, proposals, project contracts and milestones, messaging, and administrative management.
+SkillSphere is a full-stack freelance marketplace platform that connects clients with freelancers. Clients can post projects, receive proposals, manage contracts and milestones, while freelancers can discover opportunities, submit proposals, and communicate with clients.
 
-## Features
+## Live Demo
 
-- **Client and freelancer workflows:** profiles, job listings, freelancer discovery, proposals, contracts, submissions, and project progress.
-- **AI-assisted job and proposal tools:** Gemini-backed assistance and matching utilities are present in the server; some matching functionality also has a local implementation.
-- **Realtime collaboration:** Socket.IO supports chat events and call signaling, including WebRTC voice/video signaling.
-- **Payments and escrow records:** Razorpay-oriented UI and API routes, MongoDB payment records, and escrow status handling. This is not a complete payment gateway integration; see [Known limitations](#known-limitations).
-- **Admin dashboard:** user administration, verifications, job approvals, payment and withdrawal records, fraud alerts, analytics, reviews, disputes, reports, notifications, and platform settings.
-- **Authentication:** email/password and Google sign-in flows, JWT-protected APIs, and role-based admin authorization.
+- **Frontend:** https://skillsphere-umber-xi.vercel.app/
+- **Backend:** https://skillsphere-backend-qs6q.onrender.com
+- **GitHub Repository:** https://github.com/ChaviMaheshwari/skillsphere
 
-## Technology
+## Technologies Used
 
-- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS, Recharts, and Socket.IO client.
-- **Backend:** Node.js, TypeScript, Express 4, and Socket.IO.
-- **Database:** MongoDB accessed through Mongoose schemas and models. MongoDB is required to start the backend.
-- **Other integrations/configuration:** Google OAuth verification and Gemini AI are implemented. Razorpay settings and verification-related code exist, but actual gateway settlement is not integrated. Cloudinary variables are present in the server environment template; this README does not claim an active upload integration.
+### Frontend
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- Socket.IO Client
+- Recharts
 
-## Architecture
+### Backend
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB
+- Mongoose
+- Socket.IO
+- JSON Web Token (JWT)
+- bcryptjs
+
+### Deployment
+- Vercel – Frontend hosting
+- Render – Backend hosting
+- MongoDB Atlas – Database
+
+## Main Features
+
+### Authentication and Authorization
+- User registration and login.
+- Google authentication.
+- JWT-based authentication.
+- Password hashing.
+- Role-based access for clients, freelancers, and administrators.
+
+### Client Features
+- Post and manage jobs.
+- View freelancer proposals.
+- Manage contracts and milestones.
+- Track project progress.
+
+### Freelancer Features
+- Browse available jobs.
+- Submit proposals.
+- Manage contracts.
+- Track assigned milestones and submissions.
+
+### Communication
+- Real-time chat using Socket.IO.
+- Notifications for important activities.
+- Call signaling functionality (under development).
+
+### Admin Features
+- Admin dashboard.
+- User and platform management.
+- Platform activity monitoring.
+
+### Additional Features
+- Payment workflow and payment status management.
+- AI-assisted functionality.
+- Project progress tracking.
+
+**Note:** Payment processing and payout functionality depend on the configured payment gateway and should not be considered production-verified.
+
+## Project Structure
 
 ```text
 skillsphere/
 ├── client/
-│   ├── public/                 # Static frontend assets
-│   └── src/
-│       ├── assets/             # Images and other assets
-│       ├── components/         # Shared UI, chat, payments, and progress components
-│       ├── context/            # Auth, socket, and theme contexts
-│       ├── hooks/              # Client hooks
-│       ├── pages/              # App pages and role/admin dashboards
-│       ├── services/           # HTTP API client
-│       ├── types/              # Frontend TypeScript types
-│       └── utils/              # Client utilities
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   └── services/
+│   └── package.json
+│
 ├── server/
-│   ├── data/                   # Local-only migration source directory; not committed
-│   └── src/
-│       ├── config/             # Environment and MongoDB connection
-│       ├── controllers/        # API handlers
-│       ├── middleware/         # Authentication and error handling
-│       ├── models/Schemas.ts   # Mongoose schemas and models
-│       ├── routes/             # Express API route registration
-│       ├── scripts/            # JSON-to-MongoDB migration
-│       ├── services/           # AI and other service helpers
-│       ├── sockets/            # Socket.IO chat/call signaling
-│       ├── types/              # Backend TypeScript types
-│       ├── utils/              # Admin seeding helpers
-│       ├── app.ts              # Express app and API mounts
-│       └── server.ts           # MongoDB connection and HTTP/socket startup
-├── .env.example                # Combined variable reference
-├── client/.env.example         # Frontend variables
-└── server/.env.example         # Backend variables
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── server.ts
+│   └── package.json
+│
+└── README.md
 ```
 
-The client communicates with the Express API under `/api`. The backend connects to MongoDB before it starts listening and hosts Socket.IO on the same HTTP server. The Vite development server runs on port `3000` and proxies `/api` and `/socket.io` to `http://localhost:5000`.
+## Installation and Setup
 
-## Requirements
-
-- Node.js and npm
-- A reachable MongoDB instance and its connection URI
-
-## Environment setup
-
-Copy the templates to local environment files and replace placeholders with your own values:
-
-```text
-client/.env.example  -> client/.env
-server/.env.example  -> server/.env
-```
-
-The root `.env.example` lists both groups together. It can be copied to a root `.env` for server-side values; the server config checks the current directory and its parent for `.env`. Never commit actual `.env` files or put server secrets in a `VITE_` variable.
-
-### Client variables (`client/.env`)
-
-| Variable | Purpose |
-|---|---|
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth web client ID used by the sign-in page |
-| `VITE_API_URL` | Listed in the template as the API base URL, but the current API client hardcodes `http://localhost:5000/api`; changing this variable alone does not configure API requests |
-| `VITE_SOCKET_URL` | Socket.IO server URL; defaults in the client to localhost during local development or the current origin otherwise |
-
-### Server variables (`server/.env` or root `.env`)
-
-| Variable | Purpose |
-|---|---|
-| `PORT` | HTTP server port; defaults to `5000` |
-| `NODE_ENV` | Selects development middleware or production static-file serving behavior |
-| `JWT_SECRET` | JWT signing and verification secret; set a unique, strong value |
-| `MONGODB_URI` | Required MongoDB connection URI |
-| `GOOGLE_CLIENT_ID` | Server-side Google credential audience for token verification |
-| `GEMINI_API_KEY` | Gemini API key for AI-backed helpers |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay-related configuration used by the payment code; does not by itself provide complete payment/refund/payout processing |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Present in the template and config; an active Cloudinary upload flow is not documented here |
-
-The Mongoose connection selects the database name `skillsphere_submission`. MongoDB connection failure aborts backend startup. Set up a MongoDB user/network access and a URI appropriate for your own MongoDB deployment.
-
-## Install and run locally
-
-From the repository root:
+### 1. Clone the repository
 
 ```bash
+git clone https://github.com/ChaviMaheshwari/skillsphere.git
+cd skillsphere
+```
+
+### 2. Set up the backend
+
+```bash
+cd server
 npm install
 ```
 
-Set the environment variables and ensure MongoDB is available before starting the backend. Run the frontend and backend in separate terminals:
+Create a `.env` file in the server directory and configure the required environment variables:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_jwt_secret
+GOOGLE_CLIENT_ID=your_google_client_id
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Add other provider credentials only if you use those integrations.
+
+### 3. Set up the frontend
+
+Open another terminal:
 
 ```bash
-# Terminal 1: Vite frontend (http://localhost:3000)
+cd client
+npm install
+```
+
+Create a `.env` file inside the client directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+VITE_GOOGLE_CLIENT_ID=your_google_client_id
+```
+
+### 4. Run the application
+
+Start the backend using its development script:
+
+```bash
+cd server
 npm run dev
-
-# Terminal 2: Express API and Socket.IO (http://localhost:5000)
-npm run dev:server
 ```
 
-The root `dev` script starts only the client. Equivalent directory-local commands are `npm run dev` from `client/` and `npm run dev` from `server/`.
-
-## JSON-to-MongoDB migration
-
-`server/data/database.json` is intentionally excluded from the public GitHub repository because it contains local application data. A fresh installation does not need this file to run SkillSphere with MongoDB.
-
-Existing users who want to migrate legacy JSON data must provide their own compatible backup at `server/data/database.json`. The migration script reads this file and imports its records into the existing Mongoose collections. It validates records against the schemas, uses insert-only upserts keyed by the project’s custom IDs (or user email), and reports inserted/skipped counts. It does not modify or delete the original JSON file; keep your own backup safe.
-
-1. Back up the MongoDB target and place your compatible legacy JSON backup at `server/data/database.json`.
-2. Configure `MONGODB_URI` and ensure the database is reachable.
-3. From the `server/` directory, run:
-
-   ```bash
-   npx tsx src/scripts/migrateJsonToMongo.ts
-   ```
-
-4. Review the migration summary and verify representative records before using the application.
-
-Rerunning the migration skips documents that already exist; it does not refresh existing MongoDB records from later edits to the JSON file. Optional collections are imported only when present in the source.
-
-## API, authentication, and errors
-
-API routes are mounted under `/api`:
-
-- `/auth` — registration, login, Google sign-in, user profile and account operations
-- `/jobs`, `/proposals`, `/contracts`, `/submissions`, `/milestones` — marketplace and project workflows
-- `/chat`, `/notifications` — messaging and notifications
-- `/payments` — order/escrow-related endpoints
-- `/admin` — administrator endpoints
-- `/health` — backend health response
-
-Most protected endpoints require a bearer JWT. Admin routes apply both authentication and the `admin` role check. Public registration rejects the `admin` role; the server also includes an admin seeding helper, so review and change its seeded credentials before deploying.
-
-Controllers perform request checks for relevant inputs, and Mongoose schema validators enforce configured enums and required fields on validated writes. The Express app has centralized error middleware; many controllers also handle database errors locally and return JSON error responses. This is not a claim that every route uses a single comprehensive request-validation framework.
-
-## Build, type-check, and start
-
-Available root scripts:
+Start the frontend in another terminal:
 
 ```bash
-npm run build             # Build client, then bundle server
-npm run build:client      # Build client only
-npm run build:server      # Build server only
-npm run lint              # Client and server TypeScript checks
-npm start                 # Start the backend production script
+cd client
+npm run dev
 ```
 
-Directory-local scripts:
+Open the local URL displayed by Vite in your browser.
 
-```bash
-# client/
-npm run build
-npm run preview
-npm run lint
+## Production Deployment
 
-# server/
-npm run build
-npm run start
-npm run lint
-```
+- Frontend is deployed on Vercel.
+- Backend is deployed on Render.
+- MongoDB Atlas is used for cloud database hosting.
 
-Targeted server type-check:
+Configure production environment variables in the respective hosting dashboards. Never commit `.env` files, credentials, or private API keys.
 
-```bash
-npx tsc --noEmit --project server/tsconfig.json
-```
+## Security
 
-The manifests define build and TypeScript-check scripts but no automated test script or test files. Run the checks above for verification; this README does not assert that a check has passed.
+- Passwords are hashed before storage.
+- Protected API routes use JWT authentication.
+- Role-based authorization restricts administrative operations.
+- Google ID tokens are verified on the backend.
+- Sensitive configuration values are stored in environment variables.
 
-The backend production script runs `server/dist/server.cjs`. In production mode, the server also attempts to serve a `dist/index.html` relative to its working directory. The client build writes to `client/dist`, while the server build writes to `server/dist`; arrange the frontend assets at the path expected by the deployed backend, or host the frontend separately and configure its API/socket endpoints. No deployment manifests, hosting provider configuration, or deployed URL are included in this repository.
+## Future Improvements
 
-## Known limitations
+- Complete and thoroughly test real-time audio/video calling.
+- Complete and verify payment gateway integration.
+- Expand automated testing.
+- Improve error handling and monitoring.
+- Add further marketplace and analytics features.
 
-- **Refunds and withdrawals:** The admin API currently has no payment-gateway refund or payout operation. Its refund and withdrawal handlers report that processing is unavailable and leave the payment `Escrow Held` and the withdrawal `Pending`. They do not mark either as settled.
-- **Disputes and settlement:** Admin dispute decisions update the dispute record only. Financial settlement is separate and remains pending; choosing a dispute outcome does not issue a refund, release escrow, or credit earnings.
-- **Payment gateway:** The project contains Razorpay-oriented UI and endpoints, but no complete integration for confirmed gateway charges, refunds, or payouts. A database payment record or an order-shaped response should not be treated as proof that funds moved.
-- **Frontend API configuration:** `VITE_API_URL` appears in the template, but `client/src/services/api.ts` currently uses a hardcoded localhost API URL. Configure or update this before deploying the client away from local development.
-- **Deployment layout:** Build outputs and the backend’s production static-file lookup require deployment packaging/configuration; no CI workflow or hosting-specific deployment setup is present.
+## Author
 
-## Code0 development experience
+**Chavi Maheshwari**
 
-During this project, Code0 was used to:
-
-1. Inspect the admin controller and Mongoose schemas to map legacy admin operations to the existing models.
-2. Migrate the admin controller from the in-memory JSON store to asynchronous MongoDB queries and updates.
-3. Review admin response shapes and sensitive user/verification data handling against the frontend and schemas.
-4. Correct admin refund, withdrawal, and dispute handlers so they do not represent unexecuted gateway settlement as completed, and validate report types.
-5. Inspect the actual package scripts, environment templates, routes, models, and migration implementation while preparing this documentation.
-
-## Future improvements
-
-- Integrate and test gateway-backed payment capture, refunds, and payouts with verified provider responses and idempotent settlement records.
-- Configure the client API URL for non-local environments and define a consistent production asset/deployment layout.
-- Add automated tests for authentication and authorization, migration behavior, admin operations, and payment-state transitions.
-- Replace development/default credentials and ensure production secrets are supplied securely.
+GitHub: https://github.com/ChaviMaheshwari
