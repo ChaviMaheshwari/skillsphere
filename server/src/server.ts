@@ -1,8 +1,7 @@
-import express from 'express';
+
 import http from 'http';
 import path from 'path';
 import { Server } from 'socket.io';
-import { createServer as createViteServer } from 'vite';
 import { config } from './config';
 import { connectDB } from './config/db';
 import { createApp } from './app';
@@ -18,14 +17,16 @@ export async function startServer() {
   try {
     await connectDB();
   } catch (err: any) {
-    console.error('Server startup aborted: unable to establish MongoDB connection.', err?.message || err);
+    console.error(
+      'Server startup aborted: unable to establish MongoDB connection.',
+      err?.message || err
+    );
     process.exit(1);
   }
 
   const app = createApp();
   const PORT = config.port;
 
-  // HTTP & Socket.IO server initialization
   const server = http.createServer(app);
   const io = new Server(server, {
     cors: {
@@ -34,22 +35,21 @@ export async function startServer() {
     },
   });
 
-  // Attach real-time sockets
   setupChatSocket(io);
 
-  // Vite development middleware or production static serving
+  // Load Vite only during local development.
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
+    const clientRoot = path.resolve(process.cwd(), '../client');
+
     const vite = await createViteServer({
+      root: clientRoot,
+      configFile: path.join(clientRoot, 'vite.config.ts'),
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
     app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
   }
 
   server.listen(Number(PORT), '0.0.0.0', () => {
@@ -59,6 +59,14 @@ export async function startServer() {
   return server;
 }
 
-if (process.argv[1] && (process.argv[1].replace(/\\/g, '/').endsWith('server/src/server.ts') || process.argv[1].replace(/\\/g, '/').endsWith('server.ts'))) {
+if (
+  process.argv[1] &&
+  (
+    process.argv[1].replace(/\\/g, '/').endsWith('/server/src/server.ts') ||
+    process.argv[1].replace(/\\/g, '/').endsWith('/server/dist/server.cjs') ||
+    process.argv[1].replace(/\\/g, '/').endsWith('/server.ts') ||
+    process.argv[1].replace(/\\/g, '/').endsWith('/server.cjs')
+  )
+) {
   startServer();
 }

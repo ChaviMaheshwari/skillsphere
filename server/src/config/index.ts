@@ -15,6 +15,7 @@ const candidateEnvPaths = [
 ];
 
 const envPath = candidateEnvPaths.find((candidate) => fs.existsSync(candidate));
+
 if (envPath) {
   dotenv.config({ path: envPath });
 } else {
